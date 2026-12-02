@@ -1310,6 +1310,12 @@ fn parse_preview_window_size(value: &str) -> Result<slint::LogicalSize, String> 
 fn normalized_language_preference(language: &str) -> &'static str {
     match language {
         "en" => "en",
+        "da" => "da",
+        "de" => "de",
+        "fr" => "fr",
+        "it" => "it",
+        "ja" => "ja",
+        "nl" => "nl",
         "es" => "es",
         "tr" => "tr",
         "ru" | "ru-RU" | "ru_RU" => "ru",
@@ -1323,6 +1329,11 @@ fn bundled_language_for_locale(locale: &str) -> Option<&'static str> {
         .split(['-', '_', '.', '@'])
         .filter(|part| !part.is_empty());
     let language = subtags.next()?;
+    for (code, catalog) in [("da", "da"), ("de", "de"), ("fr", "fr"), ("it", "it"), ("ja", "ja"), ("nl", "nl")] {
+        if language.eq_ignore_ascii_case(code) {
+            return Some(catalog);
+        }
+    }
     if language.eq_ignore_ascii_case("es") {
         return Some("es");
     }
@@ -8768,6 +8779,10 @@ mod tests {
         assert_eq!(normalized_language_preference("zh_Hans"), "zh_Hans");
         assert_eq!(normalized_language_preference("zh-Hans"), "zh_Hans");
         assert_eq!(normalized_language_preference("zh"), "zh_Hans");
+        for code in ["da", "de", "fr", "it", "ja", "nl"] {
+            assert_eq!(normalized_language_preference(code), code);
+            assert_eq!(bundled_language_for_locale(&format!("{code}-XX")), Some(code));
+        }
         assert_eq!(normalized_language_preference("unknown"), "system");
     }
 
@@ -8811,6 +8826,9 @@ mod tests {
         }
         slint::platform::set_platform(Box::new(Headless)).unwrap();
         let app = AppWindow::new().unwrap();
+        for language in ["da", "de", "fr", "it", "ja", "nl"] {
+            slint::select_bundled_translation(language).expect(language);
+        }
         let words = app.global::<MailboxWords>();
         let title = |role, account: &str, unified| {
             words.invoke_title(

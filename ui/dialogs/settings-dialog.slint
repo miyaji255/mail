@@ -901,6 +901,12 @@ export component SettingsDialog inherits Rectangle {
         @tr("Turkish"),
         @tr("Simplified Chinese"),
         @tr("Russian"),
+        @tr("Danish"),
+        @tr("German"),
+        @tr("French"),
+        @tr("Italian"),
+        @tr("Japanese"),
+        @tr("Dutch"),
     ];
     private property <[string]> time-format-options: [
         @tr("Automatic"),
@@ -954,7 +960,13 @@ export component SettingsDialog inherits Rectangle {
         : root.language_mode == "es" ? 2
         : root.language_mode == "tr" ? 3
         : root.language_mode == "zh_Hans" ? 4
-        : root.language_mode == "ru" ? 5 : 0;
+        : root.language_mode == "ru" ? 5
+        : root.language_mode == "da" ? 6
+        : root.language_mode == "de" ? 7
+        : root.language_mode == "fr" ? 8
+        : root.language_mode == "it" ? 9
+        : root.language_mode == "ja" ? 10
+        : root.language_mode == "nl" ? 11 : 0;
     private property <int> time-format-index: root.time_format == "12h" ? 1
         : root.time_format == "24h" ? 2 : 0;
 
@@ -1079,7 +1091,13 @@ export component SettingsDialog inherits Rectangle {
             : index == 2 ? "es"
             : index == 3 ? "tr"
             : index == 4 ? "zh_Hans"
-            : index == 5 ? "ru" : "system";
+            : index == 5 ? "ru"
+            : index == 6 ? "da"
+            : index == 7 ? "de"
+            : index == 8 ? "fr"
+            : index == 9 ? "it"
+            : index == 10 ? "ja"
+            : index == 11 ? "nl" : "system";
         root.save_language(root.language_mode);
     }
 

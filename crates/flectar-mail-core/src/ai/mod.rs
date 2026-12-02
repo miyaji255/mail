@@ -79,6 +79,12 @@ fn record_usage(
 pub fn ui_language_name(code: &str) -> Option<&'static str> {
     match code {
         "en" => Some("English"),
+        "da" => Some("Danish"),
+        "de" => Some("German"),
+        "it" => Some("Italian"),
+        "ja" => Some("Japanese"),
+        "nl" => Some("Dutch"),
+        "tr" => Some("Turkish"),
         "es" => Some("Spanish"),
         "ru" | "ru-RU" | "ru_RU" => Some("Russian"),
         "fr" => Some("French"),
@@ -1506,6 +1512,21 @@ pub fn draft_prompt_voiced(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supported_ui_languages_set_the_response_language() {
+        for (code, name) in [
+            ("da", "Danish"),
+            ("de", "German"),
+            ("fr", "French"),
+            ("it", "Italian"),
+            ("ja", "Japanese"),
+            ("nl", "Dutch"),
+            ("tr", "Turkish"),
+        ] {
+            assert_eq!(ui_language_name(code), Some(name));
+        }
+    }
 
     #[test]
     fn russian_ui_language_sets_the_response_language() {
