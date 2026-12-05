@@ -84,6 +84,7 @@ pub fn ui_language_name(code: &str) -> Option<&'static str> {
         "it" => Some("Italian"),
         "ja" => Some("Japanese"),
         "nl" => Some("Dutch"),
+        "pt_BR" | "pt-BR" => Some("Brazilian Portuguese"),
         "tr" => Some("Turkish"),
         "es" => Some("Spanish"),
         "ru" | "ru-RU" | "ru_RU" => Some("Russian"),
@@ -1522,6 +1523,8 @@ mod tests {
             ("it", "Italian"),
             ("ja", "Japanese"),
             ("nl", "Dutch"),
+            ("pt_BR", "Brazilian Portuguese"),
+            ("pt-BR", "Brazilian Portuguese"),
             ("tr", "Turkish"),
         ] {
             assert_eq!(ui_language_name(code), Some(name));

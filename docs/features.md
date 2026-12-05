@@ -381,6 +381,13 @@ menu's **Choose another address…** and Settings' **Default sender identity**
 open a picker that finds an address by its name or address as you type, and
 Settings lists 50 at a time with a search for the others.
 
+New messages start from the account whose mailbox, folder or label you're
+viewing. In a view across accounts, such as the unified Inbox or a profile, they
+start from the account you last wrote from while the view shows it. To start
+every new message from one account, choose it under **Send new messages from**
+in Settings → General, and each device keeps its own choice. Replies and
+forwards go from the address the message reached either way.
+
 ## Automatic Cc and Bcc
 
 Every message you write from an account can start with copies to the same
@@ -959,10 +966,30 @@ the automatic replies, and filters you made elsewhere keep running after them
 once you allow it. The server takes the rules from the top for as long as it
 can do what each one asks just as Flectar Mail does. A rule that looks for a
 pattern or for attachments stays in the app, and so do the rules after it,
-since the server sorts mail first. Each rule says where it runs, and its editor
-says why. Each device keeps its own rules. When the server already runs rules
-another device put there, Flectar Mail leaves them until you choose to replace
-them.
+since the server sorts mail first.
+
+Gmail and Outlook keep filters and inbox rules of their own. Once you allow it
+in Settings → Rules, Flectar Mail adds one there for each rule the server runs
+just as the app does, and never changes or deletes yours. Google and Microsoft
+document only some of their conditions precisely, so Gmail runs rules on the
+size of a message, and Outlook runs rules on a whole sender address, or a whole
+address in To or Cc, with one such condition or several of which any will do.
+Outlook runs them after your own rules, in Flectar Mail's order, each named
+"Flectar Mail:" and the rule's name. Microsoft also asks to let Flectar Mail
+read your mail's basic details, which it uses only to find the folders rules
+move mail into. Gmail runs every filter that matches, so a rule after one that
+moves mail away or stops the rules stays in the app. A Gmail filter of yours
+that does just what a rule does stands in for it, and stays yours. When your
+own filters or inbox rules move some mail out of the Inbox and let these run on
+it too, Gmail or Outlook would sort mail Flectar Mail never sees, so it asks
+before it puts its rules there.
+
+Each rule says where it runs, and its editor says why. Each device keeps its
+own rules. When the server already runs rules another device put there, or the
+ones Flectar Mail put there were changed elsewhere, Flectar Mail leaves them
+until you choose to replace them. Gmail filters have no names, so there
+Flectar Mail knows only the filters this device made, and those another device
+made keep running beside them.
 
 Below the rules, **Clean up** empties Trash and Junk of mail that has been
 there for a week up to three months, as you choose. The time counts from when a

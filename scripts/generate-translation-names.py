@@ -60,6 +60,10 @@ def main():
     ]
     for code, locale in app_languages():
         names = fetch(f"cldr-localenames-full/main/{locale}/languages.json")
+        if names is None and "-" in locale:
+            # CLDR uses its base Portuguese locale for Brazilian Portuguese.
+            locale = locale.split("-")[0]
+            names = fetch(f"cldr-localenames-full/main/{locale}/languages.json")
         if names is None:
             print(f"no CLDR names for {locale}", file=sys.stderr)
             continue

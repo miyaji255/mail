@@ -196,7 +196,7 @@ use flectar_mail_core::models::{
 use mail::fixture_messages;
 use mail::{
     ComposeMessage, ComposeSource, CoreMailSource, MailCursor, MailMessage, MailMetadata,
-    MailTarget, MailboxEntry, SidebarBadges, display_preview,
+    MailTarget, MailboxEntry, SidebarBadges, display_preview, preview_document,
 };
 use mail_groups::{
     MailGroupState, earlier_entry, mail_group_key, mail_list_entry_key, project_mail_list,
@@ -1316,6 +1316,7 @@ fn normalized_language_preference(language: &str) -> &'static str {
         "it" => "it",
         "ja" => "ja",
         "nl" => "nl",
+        "pt_BR" | "pt-BR" => "pt_BR",
         "es" => "es",
         "tr" => "tr",
         "ru" | "ru-RU" | "ru_RU" => "ru",
@@ -1333,6 +1334,12 @@ fn bundled_language_for_locale(locale: &str) -> Option<&'static str> {
         if language.eq_ignore_ascii_case(code) {
             return Some(catalog);
         }
+    }
+    if language.eq_ignore_ascii_case("pt") {
+        return subtags
+            .find(|subtag| subtag.len() == 2 || (subtag.len() == 3 && subtag.chars().all(|c| c.is_ascii_digit())))
+            .filter(|region| region.eq_ignore_ascii_case("BR"))
+            .map(|_| "pt_BR");
     }
     if language.eq_ignore_ascii_case("es") {
         return Some("es");
@@ -1583,11 +1590,10 @@ impl InboxState {
         }
     }
 
-    /// The accounts a manual check for new mail covers in the current view:
-    /// the account whose mailbox, folder or label it shows, otherwise the
-    /// shown accounts. `None` stands for every account.
-    fn accounts_in_view(&self) -> Option<Vec<i64>> {
-        let owner = match self.scope {
+    /// The account whose mailbox, folder or label the mail view shows, or
+    /// none for a view across accounts.
+    fn scope_account(&self) -> Option<i64> {
+        match self.scope {
             Scope::Account { account_id, .. } => Some(account_id),
             Scope::Folder(_) => self
                 .mailboxes
@@ -1604,7 +1610,14 @@ impl InboxState {
             | Scope::Other
             | Scope::Snoozed
             | Scope::Scheduled => None,
-        };
+        }
+    }
+
+    /// The accounts a manual check for new mail covers in the current view:
+    /// the account whose mailbox, folder or label it shows, otherwise the
+    /// shown accounts. `None` stands for every account.
+    fn accounts_in_view(&self) -> Option<Vec<i64>> {
+        let owner = self.scope_account();
         let connected = self
             .connected_accounts
             .iter()
@@ -6894,7 +6907,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
     block_sender::install(&app, &state, &runtime);
     saved_searches::install(&app, &state, &runtime);
     server_search::install(&app, &state, &runtime);
-    mail_rules::install(&app, &state, &runtime);
+    mail_rules::install(&app, &state, &runtime, platform.external_urls.clone());
     invitation::install(&app, &state, &calendar_state, &runtime);
     #[cfg(target_os = "macos")]
     mailto_links::receive_from_macos(&app);
@@ -8741,6 +8754,14 @@ mod tests {
         assert_eq!(display_preview(""), "(No content)");
         assert_eq!(display_preview(" \n\t"), "(No content)");
         assert_eq!(display_preview("Message body"), "Message body");
+        // A preview is text, even when it looks like markup.
+        let shown = preview_document("<svg><image href=\"/x.png\"/></svg> a & b");
+        assert!(
+            shown.contains(
+                "<p>&lt;svg&gt;&lt;image href=&quot;/x.png&quot;/&gt;&lt;/svg&gt; a &amp; b</p>"
+            ),
+            "{shown}"
+        );
     }
 
     #[test]
@@ -8783,12 +8804,19 @@ mod tests {
             assert_eq!(normalized_language_preference(code), code);
             assert_eq!(bundled_language_for_locale(&format!("{code}-XX")), Some(code));
         }
+        assert_eq!(normalized_language_preference("pt_BR"), "pt_BR");
+        assert_eq!(normalized_language_preference("pt-BR"), "pt_BR");
         assert_eq!(normalized_language_preference("unknown"), "system");
     }
 
     #[test]
     fn language_system_locales_select_only_compatible_bundled_catalogs() {
         for (locale, expected) in [
+            ("pt_BR.UTF-8", Some("pt_BR")),
+            ("pt-BR", Some("pt_BR")),
+            ("PT-latn-br", Some("pt_BR")),
+            ("pt-PT", None),
+            ("pt", None),
             ("es_MX.UTF-8", Some("es")),
             ("tr-TR", Some("tr")),
             ("ru", Some("ru")),
@@ -8826,7 +8854,7 @@ mod tests {
         }
         slint::platform::set_platform(Box::new(Headless)).unwrap();
         let app = AppWindow::new().unwrap();
-        for language in ["da", "de", "fr", "it", "ja", "nl"] {
+        for language in ["da", "de", "fr", "it", "ja", "nl", "pt_BR"] {
             slint::select_bundled_translation(language).expect(language);
         }
         let words = app.global::<MailboxWords>();

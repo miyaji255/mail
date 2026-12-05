@@ -84,6 +84,7 @@ mod tests {
         assert_eq!(menu_name("es", "de", ""), "Alemán");
         assert_eq!(name("de", "fr", ""), "Französisch");
         assert_eq!(name("zh_Hans", "en", ""), "英语");
+        assert_eq!(name("pt_BR", "de", ""), "alemão");
     }
 
     #[test]

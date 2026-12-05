@@ -451,6 +451,15 @@ pub fn display_preview(preview: &str) -> String {
     }
 }
 
+/// What the reader shows of a message whose body hasn't arrived: its
+/// preview, which is the message's own text, so it goes in escaped.
+pub fn preview_document(preview: &str) -> String {
+    format!(
+        "<html><body style=\"font-family:Arial,sans-serif;padding:32px;line-height:1.6;color:#303348\"><p>{}</p></body></html>",
+        crate::email_document::escape(&display_preview(preview))
+    )
+}
+
 /// Thin native host adapter over the existing offline-first mail core.
 /// Authentication, synchronization, persistence, folder discovery, draft
 /// saving, and sending remain owned by flectar-mail-core rather than being
@@ -2410,6 +2419,17 @@ impl CoreMailSource {
     pub async fn set_compose_in_window(&self, enabled: bool) -> Result<(), String> {
         let mut settings = self.load_settings().await?;
         settings.compose_in_window = enabled;
+        self.core
+            .set_settings(settings)
+            .await
+            .map_err(|error| error.to_string())
+    }
+
+    /// Start new mail from `account` on this device, or from the account the mail view
+    /// shows when there is none (#571).
+    pub async fn set_new_mail_account(&self, account: Option<i64>) -> Result<(), String> {
+        let mut settings = self.load_settings().await?;
+        settings.new_mail_account = account;
         self.core
             .set_settings(settings)
             .await
